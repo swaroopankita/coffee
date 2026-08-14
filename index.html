@@ -1,0 +1,535 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Our Little Date 💜</title>
+
+<style>
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    font-family: Arial, sans-serif;
+    background: linear-gradient(135deg, #ffe4f1, #e9d5ff);
+    color: #4c1d4f;
+    text-align: center;
+}
+
+/* GAME */
+
+#game {
+    min-height: 100vh;
+    padding: 30px 15px;
+}
+
+h1 {
+    margin-bottom: 10px;
+}
+
+.subtitle {
+    margin-bottom: 20px;
+}
+
+#gameArea {
+    position: relative;
+    width: 95%;
+    max-width: 600px;
+    height: 400px;
+    margin: auto;
+
+    background: #d9f99d;
+    border: 5px solid #7c3aed;
+    border-radius: 25px;
+
+    overflow: hidden;
+}
+
+/* PLAYER */
+
+#player {
+    position: absolute;
+    left: 25px;
+    top: 25px;
+    font-size: 40px;
+    z-index: 5;
+}
+
+/* ITEMS */
+
+.item {
+    position: absolute;
+    font-size: 40px;
+}
+
+#strawberry {
+    left: 75%;
+    top: 20%;
+}
+
+#croissant {
+    left: 25%;
+    top: 65%;
+}
+
+#coffee {
+    left: 70%;
+    top: 70%;
+}
+
+/* SCORE */
+
+#score {
+    margin-top: 15px;
+}
+
+/* CONTROLS */
+
+.controls {
+    margin-top: 15px;
+}
+
+.controls button {
+    width: 55px;
+    height: 48px;
+    margin: 3px;
+
+    border: none;
+    border-radius: 12px;
+
+    background: #7c3aed;
+    color: white;
+
+    font-size: 20px;
+}
+
+.controls button:active {
+    transform: scale(0.9);
+}
+
+#message {
+    min-height: 30px;
+    margin-top: 15px;
+    font-weight: bold;
+}
+
+/* DATE */
+
+#datePage {
+    display: none;
+    min-height: 100vh;
+    padding: 50px 20px;
+}
+
+.date-card {
+    width: 95%;
+    max-width: 500px;
+    margin: auto;
+
+    padding: 35px 25px;
+
+    background: white;
+    border-radius: 25px;
+
+    box-shadow: 0 10px 35px rgba(0,0,0,0.15);
+}
+
+.coffee {
+    font-size: 65px;
+}
+
+.date-card h2 {
+    color: #7c3aed;
+}
+
+.date-card p {
+    line-height: 1.6;
+}
+
+.date-card label {
+    display: block;
+    text-align: left;
+
+    margin-top: 20px;
+    margin-bottom: 7px;
+
+    font-weight: bold;
+}
+
+.date-card input {
+    width: 100%;
+    padding: 14px;
+
+    border: 2px solid #ddd6fe;
+    border-radius: 12px;
+
+    font-size: 16px;
+}
+
+#lockButton {
+    margin-top: 25px;
+
+    padding: 14px 30px;
+
+    border: none;
+    border-radius: 25px;
+
+    background: #7c3aed;
+    color: white;
+
+    font-size: 17px;
+    cursor: pointer;
+}
+
+#result {
+    margin-top: 25px;
+    line-height: 1.8;
+}
+
+/* MOBILE */
+
+@media (max-width: 600px) {
+
+    #gameArea {
+        height: 330px;
+    }
+
+    h1 {
+        font-size: 28px;
+    }
+
+}
+</style>
+</head>
+
+
+<body>
+
+<!-- ================= GAME ================= -->
+
+<section id="game">
+
+    <h1>🎮 Our Little Quest 💜</h1>
+
+    <p class="subtitle">
+        Collect all three things first! ✨
+    </p>
+
+    <div id="gameArea">
+
+        <div id="player">💜</div>
+
+        <div id="strawberry" class="item">🍓</div>
+
+        <div id="croissant" class="item">🥐</div>
+
+        <div id="coffee" class="item">☕</div>
+
+    </div>
+
+    <h3 id="score">
+        Collected: 0 / 3
+    </h3>
+
+    <!-- PHONE CONTROLS -->
+
+    <div class="controls">
+
+        <button onclick="move('up')">⬆️</button>
+
+        <br>
+
+        <button onclick="move('left')">⬅️</button>
+
+        <button onclick="move('down')">⬇️</button>
+        <button onclick="move('right')">➡️</button>
+
+    </div>
+
+    <div id="message"></div>
+
+</section>
+
+
+<!-- ================= DATE PAGE ================= -->
+
+<section id="datePage">
+
+    <div class="date-card">
+
+        <div class="coffee">
+            ☕
+        </div>
+
+        <h2>
+            Coffee Date 💜
+        </h2>
+
+        <p>
+            Quest complete! 🎉
+            <br>
+            Now choose our date.
+        </p>
+
+        <label for="dateInput">
+            📅 Pick a date
+        </label>
+
+        <input
+            type="date"
+            id="dateInput"
+        >
+
+        <label for="timeInput">
+            ⏰ Pick a time
+        </label>
+
+        <input
+            type="time"
+            id="timeInput"
+        >
+
+        <button
+            id="lockButton"
+            onclick="lockDate()">
+
+            🔒 Lock In
+
+        </button>
+
+        <div id="result"></div>
+
+    </div>
+
+</section>
+
+
+<script>
+
+/* ================= GAME ================= */
+
+let x = 25;
+let y = 25;
+
+let collected = 0;
+
+const player =
+    document.getElementById("player");
+
+const gameArea =
+    document.getElementById("gameArea");
+
+
+function move(direction) {
+
+    const step = 20;
+
+    if (direction === "up") {
+        y -= step;
+    }
+
+    if (direction === "down") {
+        y += step;
+    }
+
+    if (direction === "left") {
+        x -= step;
+    }
+
+    if (direction === "right") {
+        x += step;
+    }
+
+
+    /* Keep player inside game */
+
+    x = Math.max(
+        0,
+        Math.min(x, gameArea.clientWidth - 45)
+    );
+
+    y = Math.max(
+        0,
+        Math.min(y, gameArea.clientHeight - 45)
+    );
+
+
+    player.style.left = x + "px";
+    player.style.top = y + "px";
+
+
+    checkCollision();
+}
+
+
+/* KEYBOARD */
+
+document.addEventListener("keydown", function(event) {
+
+    if (event.key === "ArrowUp") {
+        move("up");
+    }
+
+    if (event.key === "ArrowDown") {
+        move("down");
+    }
+
+    if (event.key === "ArrowLeft") {
+        move("left");
+    }
+
+    if (event.key === "ArrowRight") {
+        move("right");
+    }
+
+});
+
+
+/* COLLISION */
+
+function checkCollision() {
+
+    const playerRect =
+        player.getBoundingClientRect();
+
+    const items =
+        document.querySelectorAll(".item");
+
+
+    items.forEach(function(item) {
+
+        if (item.style.display === "none") {
+            return;
+        }
+
+
+        const itemRect =
+            item.getBoundingClientRect();
+
+
+        const touching =
+            playerRect.left < itemRect.right &&
+            playerRect.right > itemRect.left &&
+            playerRect.top < itemRect.bottom &&
+            playerRect.bottom > itemRect.top;
+
+
+        if (touching) {
+
+            item.style.display = "none";
+
+            collected++;
+
+
+            document.getElementById("score").innerText =
+                "Collected: " + collected + " / 3";
+
+
+            if (collected === 3) {
+
+                document.getElementById("message").innerHTML =
+                    "🎉 Quest Complete! 💜";
+
+
+                setTimeout(function() {
+
+                    document.getElementById("game").style.display =
+                        "none";
+
+                    document.getElementById("datePage").style.display =
+                        "block";
+
+                    window.scrollTo(0, 0);
+
+                }, 1000);
+
+            }
+
+        }
+
+    });
+
+}
+
+
+/* ================= DATE ================= */
+
+function lockDate() {
+
+    const date =
+        document.getElementById("dateInput").value;
+
+    const time =
+        document.getElementById("timeInput").value;
+
+
+    if (!date || !time) {
+
+        document.getElementById("result").innerHTML =
+            "⚠️ Please choose both date and time.";
+
+        return;
+    }
+
+
+    const selectedDate =
+        new Date(date + "T00:00:00");
+
+
+    const formattedDate =
+        selectedDate.toLocaleDateString(
+            "en-IN",
+            {
+                day: "numeric",
+                month: "long",
+                year: "numeric"
+            }
+        );
+
+
+    /*
+       IMPORTANT:
+       Yahan apna WhatsApp number daalna hai.
+       Country code ke saath.
+    */
+
+    const phoneNumber =
+        "918423950490";
+
+
+    const message =
+        "☕ Coffee Date 💜\n\n" +
+        "📅 Date: " + formattedDate + "\n" +
+        "⏰ Time: " + time + "\n\n" +
+        "See you there! ✨";
+
+
+    const whatsappURL =
+        "https://wa.me/" +
+        phoneNumber +
+        "?text=" +
+        encodeURIComponent(message);
+
+
+    document.getElementById("result").innerHTML =
+        "🎉 Date selected! ☕💜" +
+        "<br><br>" +
+        "📅 " + formattedDate +
+        "<br>" +
+        "⏰ " + time;
+
+
+    window.open(
+        whatsappURL,
+        "_blank"
+    );
+
+}
+
+</script>
+
+</body>
+</html>
